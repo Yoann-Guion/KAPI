@@ -1,0 +1,379 @@
+openapi: 3.0.3
+ 
+info:
+  title: API Ketys
+  version: 1.0.0
+  description: |
+    L'API REST Ketys permet à vos outils (logiciels métier, scripts, assistants IA…)
+    d'accéder aux données de votre ERP Ketys.
+ 
+    ## Authentification
+    Chaque appel doit contenir l'en-tête suivant, avec le token fourni par Ketys :
+ 
+    ```
+    Authorization: Bearer <votre token>
+    ```
+ 
+    Un token est lié à votre société, a une date d'expiration et donne accès
+    à une liste de ressources définie dans votre forfait.
+ 
+    ## Pagination
+    Les listes sont paginées avec `limit` (100 par défaut) et `offset`.
+    La réponse indique le nombre total d'éléments dans `totalCount`.
+ 
+    ## Disponibilité des ressources
+    Les ressources marquées **?? Bientôt** sont en cours de développement
+    et ne sont pas encore appelables.
+  contact:
+    name: Support Ketys
+    email: support@exemple.fr   # À REMPLACER
+ 
+servers:
+  - url: https://{serveur}/api/v1
+    description: Votre serveur Ketys
+    variables:
+      serveur:
+        default: votre-serveur.exemple.fr
+        description: Adresse de votre serveur Ketys (communiquée par Ketys)
+ 
+security:
+  - bearerAuth: []
+ 
+tags:
+  - name: Articles
+    description: Catalogue des articles.
+  - name: Affaires
+    description: "?? Bientôt — Suivi des affaires (chantiers)."
+  - name: Achats
+    description: "?? Bientôt — Commandes, réceptions et factures fournisseurs."
+  - name: Ventes
+    description: "?? Bientôt — Commandes, livraisons et factures clients."
+ 
+paths:
+ 
+  # ---------------------------------------------------------------- DISPONIBLE
+  /articles:
+    get:
+      tags: [Articles]
+      operationId: listerArticles
+      summary: Lister les articles
+      description: |
+        Renvoie les articles actifs du catalogue, triés par code article.
+        Les filtres peuvent être combinés.
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+        - name: famille
+          in: query
+          description: Code de la famille d'articles (égalité stricte).
+          schema: { type: string }
+        - name: code
+          in: query
+          description: Code article (numérique, égalité stricte).
+          schema: { type: string, pattern: '^[0-9]+$' }
+        - name: libart
+          in: query
+          description: Recherche dans le libellé de l'article (contient).
+          schema: { type: string }
+      responses:
+        '200':
+          description: Liste des articles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListeArticles'
+              example:
+                data:
+                  totalCount: 2
+                  limit: 100
+                  offset: 0
+                  items:
+                    - code: "100245"
+                      libelle: "Parpaing creux 20x20x50"
+                      famille: "MACON"
+                    - code: "100246"
+                      libelle: "Parpaing plein 20x20x50"
+                      famille: "MACON"
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/ServerError' }
+ 
+  # ------------------------------------------------------------------- BIENTÔT
+  /affaires:
+    get:
+      tags: [Affaires]
+      operationId: listerAffaires
+      summary: "?? Lister les affaires"
+      description: |
+        **Bientôt disponible.**
+ 
+        Renvoie les affaires en cours. Les filtres peuvent être combinés.
+      x-badges:
+        - name: Bientôt
+          color: orange
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+        - name: code
+          in: query
+          description: Code de l'affaire.
+          schema: { type: string }
+        - name: libelle
+          in: query
+          description: Recherche dans le libellé.
+          schema: { type: string }
+        - name: adresse
+          in: query
+          description: Recherche dans l'adresse du chantier.
+          schema: { type: string }
+        - name: responsable
+          in: query
+          description: Code du responsable de l'affaire.
+          schema: { type: string }
+        - name: statut
+          in: query
+          description: Statut de l'affaire.
+          schema: { type: string }
+        - name: client
+          in: query
+          description: Code du client.
+          schema: { type: string }
+      responses:
+        '200':
+          description: Liste des affaires
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListeAffaires'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/ServerError' }
+ 
+  /achat-commande:
+    get:
+      tags: [Achats]
+      operationId: listerCommandesAchat
+      summary: "?? Lister les commandes fournisseurs"
+      description: "**Bientôt disponible.**"
+      x-badges: [{ name: Bientôt, color: orange }]
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200': { $ref: '#/components/responses/ListeGenerique' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+ 
+  /achat-reception:
+    get:
+      tags: [Achats]
+      operationId: listerReceptions
+      summary: "?? Lister les réceptions fournisseurs"
+      description: "**Bientôt disponible.**"
+      x-badges: [{ name: Bientôt, color: orange }]
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200': { $ref: '#/components/responses/ListeGenerique' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+ 
+  /achat-facture:
+    get:
+      tags: [Achats]
+      operationId: listerFacturesAchat
+      summary: "?? Lister les factures fournisseurs"
+      description: "**Bientôt disponible.**"
+      x-badges: [{ name: Bientôt, color: orange }]
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200': { $ref: '#/components/responses/ListeGenerique' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+ 
+  /vente-commande:
+    get:
+      tags: [Ventes]
+      operationId: listerCommandesVente
+      summary: "?? Lister les commandes clients"
+      description: "**Bientôt disponible.**"
+      x-badges: [{ name: Bientôt, color: orange }]
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200': { $ref: '#/components/responses/ListeGenerique' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+ 
+  /vente-livraison:
+    get:
+      tags: [Ventes]
+      operationId: listerLivraisons
+      summary: "?? Lister les livraisons clients"
+      description: "**Bientôt disponible.**"
+      x-badges: [{ name: Bientôt, color: orange }]
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200': { $ref: '#/components/responses/ListeGenerique' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+ 
+  /vente-facture:
+    get:
+      tags: [Ventes]
+      operationId: listerFacturesVente
+      summary: "?? Lister les factures clients"
+      description: "**Bientôt disponible.**"
+      x-badges: [{ name: Bientôt, color: orange }]
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200': { $ref: '#/components/responses/ListeGenerique' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+ 
+components:
+ 
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token de 64 caractères fourni par Ketys.
+ 
+  parameters:
+    limit:
+      name: limit
+      in: query
+      description: Nombre d'éléments à renvoyer.
+      schema: { type: integer, minimum: 1, maximum: 100, default: 100 }
+    offset:
+      name: offset
+      in: query
+      description: Nombre d'éléments à sauter (pagination).
+      schema: { type: integer, minimum: 0, maximum: 1000000, default: 0 }
+ 
+  schemas:
+ 
+    Pagination:
+      type: object
+      required: [totalCount, limit, offset, items]
+      properties:
+        totalCount: { type: integer, description: Nombre total d'éléments correspondant aux filtres. }
+        limit: { type: integer }
+        offset: { type: integer }
+ 
+    # ATTENTION : propriétés d'exemple, à remplacer par les vraies clés JSON.
+    Article:
+      type: object
+      properties:
+        code: { type: string, description: Code article }
+        libelle: { type: string, description: Libellé }
+        famille: { type: string, description: Code famille }
+ 
+    ListeArticles:
+      type: object
+      properties:
+        data:
+          allOf:
+            - $ref: '#/components/schemas/Pagination'
+            - type: object
+              properties:
+                items:
+                  type: array
+                  items: { $ref: '#/components/schemas/Article' }
+ 
+    # ATTENTION : propriétés d'exemple, noms des clés JSON pas encore arrêtés.
+    Affaire:
+      type: object
+      properties:
+        code: { type: string }
+        libelle: { type: string }
+        adresse: { type: string }
+        responsable: { type: string }
+        statut: { type: string }
+        client: { type: string }
+ 
+    ListeAffaires:
+      type: object
+      properties:
+        data:
+          allOf:
+            - $ref: '#/components/schemas/Pagination'
+            - type: object
+              properties:
+                items:
+                  type: array
+                  items: { $ref: '#/components/schemas/Affaire' }
+ 
+    Erreur:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum:
+                - INVALID_PARAMETER
+                - UNKNOWN_PARAMETER
+                - UNAUTHORIZED
+                - FORBIDDEN
+                - NOT_FOUND
+                - METHOD_NOT_ALLOWED
+                - CONFIG_ERROR
+                - ENGINE_ERROR
+                - ENCODING_ERROR
+            message: { type: string }
+ 
+  responses:
+    ListeGenerique:
+      description: Liste paginée
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data: { $ref: '#/components/schemas/Pagination' }
+    BadRequest:
+      description: Paramètre invalide ou inconnu
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erreur' }
+          example:
+            error: { code: INVALID_PARAMETER, message: "Paramètre invalide : limit" }
+    Unauthorized:
+      description: Token absent, invalide, suspendu ou expiré
+      headers:
+        WWW-Authenticate:
+          schema: { type: string, example: Bearer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erreur' }
+          example:
+            error: { code: UNAUTHORIZED, message: "Authentification requise" }
+    Forbidden:
+      description: Ressource non incluse dans votre forfait
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erreur' }
+          example:
+            error: { code: FORBIDDEN, message: "Accès à cette ressource non autorisé" }
+    ServerError:
+      description: Erreur interne
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erreur' }
+          example:
+            error: { code: ENGINE_ERROR, message: "Erreur interne" }
+ 
